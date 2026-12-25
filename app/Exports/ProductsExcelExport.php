@@ -21,11 +21,16 @@ class ProductsExcelExport implements FromCollection, WithHeadings, WithMapping
     {
         return [
             'sku',
+            'pack_sku',
             'name',
             'product_type',
             'unit',
+            'pack_unit',
+            'pack_size',
             'price',
+            'pack_price',
             'cogs',
+            'pack_cogs',
             'stock',
             'is_enabled',
             'is_favorite',
@@ -37,11 +42,16 @@ class ProductsExcelExport implements FromCollection, WithHeadings, WithMapping
     {
         return [
             (string) $product->sku,
+            (string) ($product->pack_sku ?? ''),
             (string) $product->name,
             (string) $product->product_type,
             (string) $product->unit,
+            (string) ($product->pack_unit ?? ''),
+            $product->pack_size ? (int) $product->pack_size : '',
             (int) $product->price,
+            $product->pack_price ? (int) $product->pack_price : '',
             (int) $product->cogs,
+            $product->pack_cogs ? (int) $product->pack_cogs : '',
             (int) ($product->inventory?->quantity ?? 0),
             $product->is_enabled ? 'Ya' : 'Tidak',
             $product->is_favorite ? 'Ya' : 'Tidak',

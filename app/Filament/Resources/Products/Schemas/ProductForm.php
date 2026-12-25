@@ -96,23 +96,55 @@ class ProductForm
                 }),
 
             TextInput::make('unit')
-                ->label('Satuan')
+                ->label('Satuan Eceran (Terkecil)')
                 ->required()
-                ->placeholder('pcs, galon, liter, dll'),
+                ->placeholder('pcs, sachet, botol, dll'),
 
             TextInput::make('price')
-                ->label('Harga Jual')
+                ->label('Harga Jual Eceran (per satuan terkecil)')
                 ->required()
                 ->numeric()
                 ->prefix('Rp ')
-                ->placeholder('25000'),
+                ->placeholder('1000'),
 
             TextInput::make('cogs')
-                ->label('Harga Pokok (COGS)')
+                ->label('Modal / HPP Eceran (per pcs)')
                 ->required()
                 ->numeric()
                 ->prefix('Rp ')
-                ->placeholder('15000'),
+                ->placeholder('667'),
+
+            TextInput::make('pack_unit')
+                ->label('Satuan Grosir / Pack (Opsional)')
+                ->placeholder('Pack, Dus, Renteng, Slop')
+                ->maxLength(50),
+
+            TextInput::make('pack_size')
+                ->label('Isi per Pack (pcs)')
+                ->helperText('Contoh: 12 jika 1 pack berisi 12 pcs.')
+                ->numeric()
+                ->minValue(2)
+                ->placeholder('12'),
+
+            TextInput::make('pack_price')
+                ->label('Harga Jual 1 Pack (Opsional)')
+                ->helperText('Contoh: 10000 (harga otomatis aktif saat beli kelipatan isi pack).')
+                ->numeric()
+                ->prefix('Rp ')
+                ->placeholder('10000'),
+
+            TextInput::make('pack_cogs')
+                ->label('Modal / HPP 1 Pack (Opsional)')
+                ->helperText('Contoh: 8000 untuk modal 1 pack utuh.')
+                ->numeric()
+                ->prefix('Rp ')
+                ->placeholder('8000'),
+
+            TextInput::make('pack_sku')
+                ->label('Barcode / SKU Khusus Pack (Opsional)')
+                ->helperText('Jika bungkus pack punya barcode berbeda, scan di sini agar langsung +1 pack.')
+                ->unique(ignoreRecord: true)
+                ->maxLength(100),
 
             Textarea::make('description')
                 ->label('Deskripsi')

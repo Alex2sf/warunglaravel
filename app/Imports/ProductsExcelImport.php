@@ -59,8 +59,13 @@ class ProductsExcelImport implements ToCollection, WithHeadingRow
                 $skuKey = mb_strtolower($sku);
                 $existing = $existingBySku->get($skuKey);
 
-                $rawPrice = $this->pick($row, ['price', 'harga', 'harga_jual']);
+                $rawPrice = $this->pick($row, ['price', 'harga', 'harga_jual', 'harga_ecer']);
+                $rawPackPrice = $this->pick($row, ['pack_price', 'harga_pack', 'harga_grosir']);
+                $rawPackSize = $this->pick($row, ['pack_size', 'isi_pack', 'isi_per_pack']);
+                $rawPackUnit = $this->pick($row, ['pack_unit', 'satuan_pack']);
+                $rawPackSku = $this->pick($row, ['pack_sku', 'barcode_pack', 'sku_pack']);
                 $rawCogs = $this->pick($row, ['cogs', 'hpp', 'modal']);
+                $rawPackCogs = $this->pick($row, ['pack_cogs', 'hpp_pack', 'modal_pack']);
                 $rawStock = $this->pick($row, ['stock', 'stok', 'quantity', 'qty']);
                 $rawType = $this->pick($row, ['product_type', 'tipe_produk', 'kategori']);
                 $rawUnit = $this->pick($row, ['unit', 'satuan']);
@@ -85,6 +90,24 @@ class ProductsExcelImport implements ToCollection, WithHeadingRow
                     if ($rawCogs !== null && $rawCogs !== '') {
                         $updateData['cogs'] = $this->parseMoney($rawCogs);
                     }
+                    if ($rawPackUnit !== null) {
+                        $updateData['pack_unit'] = trim((string) $rawPackUnit) ?: null;
+                    }
+                    if ($rawPackSize !== null) {
+                        $ps = $this->parseMoney($rawPackSize);
+                        $updateData['pack_size'] = $ps > 1 ? $ps : null;
+                    }
+                    if ($rawPackPrice !== null) {
+                        $pp = $this->parseMoney($rawPackPrice);
+                        $updateData['pack_price'] = $pp > 0 ? $pp : null;
+                    }
+                    if ($rawPackCogs !== null) {
+                        $pc = $this->parseMoney($rawPackCogs);
+                        $updateData['pack_cogs'] = $pc > 0 ? $pc : null;
+                    }
+                    if ($rawPackSku !== null) {
+                        $updateData['pack_sku'] = trim((string) $rawPackSku) ?: null;
+                    }
                     if ($rawEnabled !== null && $rawEnabled !== '') {
                         $updateData['is_enabled'] = $this->parseBool($rawEnabled, true);
                     }
@@ -108,8 +131,13 @@ class ProductsExcelImport implements ToCollection, WithHeadingRow
                         continue;
                     }
 
+                    $ps = $rawPackSize !== null ? $this->parseMoney($rawPackSize) : 0;
+                    $pp = $rawPackPrice !== null ? $this->parseMoney($rawPackPrice) : 0;
+                    $pc = $rawPackCogs !== null ? $this->parseMoney($rawPackCogs) : 0;
+
                     $product = Product::create([
                         'sku' => $sku,
+                        'pack_sku' => ($rawPackSku !== null && trim((string) $rawPackSku) !== '') ? trim((string) $rawPackSku) : null,
                         'name' => $name,
                         'image_url' => 'products/default.png',
                         'product_type' => ($rawType !== null && trim((string) $rawType) !== '')
@@ -118,8 +146,12 @@ class ProductsExcelImport implements ToCollection, WithHeadingRow
                         'unit' => ($rawUnit !== null && trim((string) $rawUnit) !== '')
                             ? trim((string) $rawUnit)
                             : 'pcs',
+                        'pack_unit' => ($rawPackUnit !== null && trim((string) $rawPackUnit) !== '') ? trim((string) $rawPackUnit) : null,
+                        'pack_size' => $ps > 1 ? $ps : null,
                         'price' => $this->parseMoney($rawPrice ?? 0),
+                        'pack_price' => $pp > 0 ? $pp : null,
                         'cogs' => $this->parseMoney($rawCogs ?? 0),
+                        'pack_cogs' => $pc > 0 ? $pc : null,
                         'is_enabled' => $rawEnabled !== null && $rawEnabled !== ''
                             ? $this->parseBool($rawEnabled, true)
                             : true,

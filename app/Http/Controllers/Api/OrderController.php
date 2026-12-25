@@ -268,14 +268,16 @@ class OrderController extends Controller
                     if (!$product->is_enabled) {
                         throw new \Exception("Produk {$product->name} tidak aktif.");
                     }
-                    $qty = $item['quantity'];
-                    $lineTotal = $product->price * $qty;
+                    $qty = (int) $item['quantity'];
+                    $lineTotal = $product->calculateLineTotal($qty);
+                    $effectiveUnitPrice = $qty > 0 ? (int) round($lineTotal / $qty) : (int) $product->price;
+                    $effectiveUnitCogs = $product->calculateEffectiveUnitCogs($qty);
                     $subtotal += $lineTotal;
                     $order->products()->attach($product->id, [
                         'product_name' => $product->name,
                         'quantity' => $qty,
-                        'price_at_sale' => $product->price,
-                        'cogs_at_sale' => $product->cogs,
+                        'price_at_sale' => $effectiveUnitPrice,
+                        'cogs_at_sale' => $effectiveUnitCogs,
                         'subtotal' => $lineTotal,
                     ]);
                     $product->inventory->deductStock($qty, $order);

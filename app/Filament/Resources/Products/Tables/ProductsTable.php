@@ -45,10 +45,21 @@ class ProductsTable
                     ->label('Satuan'),
 
                 TextColumn::make('price')
-                    ->label('Harga')
+                    ->label('Harga Ecer')
                     ->formatStateUsing(fn ($state) => 'Rp ' . number_format($state, 0, ',', '.'))
                     ->sortable()
                     ->color('success'),
+
+                TextColumn::make('pack_price')
+                    ->label('Harga Pack')
+                    ->formatStateUsing(function ($state, $record) {
+                        if (!$state || !$record->pack_size) {
+                            return '-';
+                        }
+                        $unit = $record->pack_unit ?: 'Pack';
+                        return 'Rp ' . number_format($state, 0, ',', '.') . " / {$unit} ({$record->pack_size})";
+                    })
+                    ->color('info'),
 
                 TextColumn::make('cogs')
                     ->label('HPP')
