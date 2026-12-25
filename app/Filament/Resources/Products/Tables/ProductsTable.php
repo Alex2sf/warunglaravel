@@ -82,11 +82,6 @@ class ProductsTable
                 ViewAction::make(),
                 EditAction::make(),
             ])
-            ->headerActions([
-                \pxlrbt\FilamentExcel\Actions\Tables\ExportAction::make()->exports([
-                    \pxlrbt\FilamentExcel\Exports\ExcelExport::make()->fromTable()->withFilename('Products-' . date('Y-m-d')),
-                ]),
-            ])
             ->bulkActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

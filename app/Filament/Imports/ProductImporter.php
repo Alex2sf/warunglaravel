@@ -49,7 +49,9 @@ class ProductImporter extends Importer
 
     public function resolveRecord(): Product
     {
-        return new Product();
+        return Product::firstOrNew([
+            'sku' => trim((string) ($this->data['sku'] ?? '')),
+        ]);
     }
 
     public static function getCompletedNotificationBody(Import $import): string

@@ -18,4 +18,12 @@ class EditUser extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    protected function afterSave(): void
+    {
+        $user = $this->record;
+        if ($user->roles()->count() === 0) {
+            CreateUser::syncDefaultSpatieRoles($user);
+        }
+    }
 }

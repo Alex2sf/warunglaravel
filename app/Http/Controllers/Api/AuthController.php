@@ -26,8 +26,8 @@ class AuthController extends Controller
             ]);
         }
 
-        // Izinkan login untuk admin, kasir, dan kurir
-        if (!in_array($user->role, ['admin', 'kasir', 'kurir', 'owner'])) {
+        // Izinkan login untuk admin, kasir, kurir, owner, dan super_admin
+        if (!in_array($user->role, ['admin', 'kasir', 'kurir', 'owner', 'super_admin'])) {
             throw ValidationException::withMessages([
                 'email' => ['Akun ini tidak diizinkan login ke aplikasi ini.'],
             ]);

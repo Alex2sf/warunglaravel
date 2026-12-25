@@ -31,21 +31,22 @@ class UserForm
                     ? 'Password Baru (kosongkan jika tidak diganti)'
                     : 'Password')
                 ->password()
+                ->revealable()
                 ->nullable()
                 ->rules(fn (string $context) => $context === 'create' ? ['confirmed'] : [])
                 ->rule(Password::default())
                 ->dehydrated(fn ($state) => filled($state))
-                ->dehydrateStateUsing(fn ($state) => filled($state) ? Hash::make($state) : null)
                 ->required(fn (string $context) => $context === 'create'),
 
             TextInput::make('password_confirmation')
                 ->password()
+                ->revealable()
                 ->label('Konfirmasi Password')
                 ->dehydrated(false)
                 ->visible(fn (string $context) => $context === 'create'),
 
             Select::make('role')
-                ->label('Role System (Database)')
+                ->label('Role User (Aplikasi & Web)')
                 ->options([
                     'admin' => 'Admin',
                     'kasir' => 'Kasir',
@@ -56,12 +57,12 @@ class UserForm
                 ->native(false),
 
             Select::make('roles')
-                ->label('Role')
+                ->label('Hak Akses Panel (Opsional)')
+                ->helperText('Kosongkan agar otomatis disesuaikan dengan Role User di atas.')
                 ->multiple()
                 ->relationship('roles', 'name')
                 ->preload()
-                ->searchable()
-                ->required(),
+                ->searchable(),
             ]);
     }
 }
